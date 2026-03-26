@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.keras
+*.h5
+*.csv
+*.xlsx
+*.pickle
+*.mp3
+.env
+venv/
+
+uploads/
+*.jpg
+*.jpeg
+*.png
+
+# tensorboard logs
+logs/
+events.out.tfevents*
+
+*.log

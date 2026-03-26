@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caricamento file</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-pressed: #1e40af;
+      --success: #065f46;
+      --success-bg: #ecfdf5;
+      --error: #7f1d1d;
+      --error-bg: #fef2f2;
+      --border: #e5e7eb;
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c10;
+        --card: #111317;
+        --text: #f9fafb;
+        --muted: #9ca3af;
+        --primary: #60a5fa;
+        --primary-pressed: #3b82f6;
+        --success: #34d399;
+        --success-bg: #052e2b;
+        --error: #fca5a5;
+        --error-bg: #2a0e0e;
+        --border: #22252b;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+    header { text-align: center; margin: 8px 0 24px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4.5vw, 28px);
+      letter-spacing: -0.02em;
+    }
+    p.lead { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.06);
+    }
+
+    /* Dropzone + input */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: calc(var(--radius) - 6px);
+      padding: 18px;
+      text-align: center;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(37,99,235,.06);
+    }
+    .file-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    input[type="file"] {
+      /* nascondo l'input nativo, uso la label come bottone grande e touch-friendly */
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+    .btn-file, .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      border: 1px solid var(--border);
+    }
+    .btn-file { background: transparent; color: var(--text); width: 100%; }
+    .btn-primary {
+      background: var(--primary);
+      color: white; border-color: transparent;
+      width: 100%;
+    }
+    .btn-primary:active { background: var(--primary-pressed); transform: translateY(1px); }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+
+    /* Messaggi */
+    .alert {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+    }
+    .alert.success { background: var(--success-bg); color: var(--success); border-color: rgba(16,185,129,.2); }
+    .alert.error { background: var(--error-bg); color: var(--error); border-color: rgba(239,68,68,.2); }
+
+    /* Footer */
+    footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+    /* Touch target più grandi sugli schermi piccoli */
+    @media (max-width: 420px) {
+      .btn-file, .btn-primary { padding: 16px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Carica un file</h1>
+      <p class="lead">Seleziona o trascina un file. Funziona anche da smartphone 📱</p>
+    </header>
+
+    <main class="card">
+      <!-- Messaggi lato server (Jinja) -->
+      {% if message %}
+        <div class="alert success" role="status">{{ message }}</div>
+      {% endif %}
+      {% if error %}
+        <div class="alert error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <!-- Form -->
+      <form id="upload-form" action="/upload" method="post" enctype="multipart/form-data" novalidate>
+        <div id="dropzone" class="dropzone" aria-label="Area di caricamento">
+          <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 15v4H5v-4H3v6h18v-6zM11 4v8.17L8.41 9.59 7 11l5 5 5-5-1.41-1.41L13 12.17V4z"/>
+          </svg>
+          <p style="margin:8px 0 0;color:var(--muted)">Trascina qui il file oppure</p>
+
+          <div class="actions">
+            <label class="btn-file">
+              <input id="file-input" type="file" name="cerca_file" required />
+              Scegli file
+            </label>
+            <button id="submit-btn" class="btn-primary" type="submit" disabled>Carica</button>
+          </div>
+
+          <div class="file-row" id="file-row" hidden>
+            <div class="file-name" id="file-name">Nessun file selezionato</div>
+            <button type="button" class="btn-file" id="clear-btn" aria-label="Rimuovi file">Rimuovi</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Esito client-side (validazioni rapide) -->
+      <div id="client-msg" class="alert error" role="alert" hidden></div>
+    </main>
+
+    <footer>
+      Suggerimento: su iPhone/Android puoi anche scattare una foto dal selettore file.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('upload-form');
+      const input = document.getElementById('file-input');
+      const drop = document.getElementById('dropzone');
+      const fileRow = document.getElementById('file-row');
+      const fileName = document.getElementById('file-name');
+      const clearBtn = document.getElementById('clear-btn');
+      const submitBtn = document.getElementById('submit-btn');
+      const clientMsg = document.getElementById('client-msg');
+
+      function refreshUI() {
+        const hasFile = input.files && input.files.length > 0;
+        fileRow.hidden = !hasFile;
+        submitBtn.disabled = !hasFile;
+        fileName.textContent = hasFile ? input.files[0].name : 'Nessun file selezionato';
+      }
+
+      // Selezione da input
+      input.addEventListener('change', () => {
+        clientMsg.hidden = true;
+        refreshUI();
+      });
+
+      // Clear file
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        refreshUI();
+      });
+
+      // Drag & drop (desktop)
+      ['dragenter','dragover'].forEach(ev =>
+        drop.addEventListener(ev, e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; drop.classList.add('dragover'); })
+      );
+      ['dragleave','drop'].forEach(ev =>
+        drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragover'); })
+      );
+      drop.addEventListener('drop', e => {
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          refreshUI();
+        }
+      });
+
+      // Validazione semplice client-side
+      form.addEventListener('submit', (e) => {
+        if (!input.files || input.files.length === 0) {
+          e.preventDefault();
+          clientMsg.textContent = 'Seleziona un file prima di caricare.';
+          clientMsg.hidden = false;
+        } else {
+          submitBtn.disabled = true; // evita doppi invii
+          submitBtn.textContent = 'Caricamento…';
+        }
+      });
+
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>

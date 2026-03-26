@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <h1>Trascrizione in tempo reale</h1>
+        <button id="start" onclick="startListening()">Start</button>
+        <button id="stop" onclick="stopListening()">Stop</button>
+
+        <div id="output"></div>
+
+        <script>
+
+            //verifichiamo quale dei due metodi è presente nel nostro browser
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            //controlliamo se il metodo è stato trovato
+            if (!window.SpeechRecognition) {
+                alert('Il tuo browser non è compatibile con la trascrizione');
+            }
+
+            //creiamo una istanza del riconoscimento vocale
+            const recognition = new SpeechRecognition();
+
+            //impostiamo la lingua
+            recognition.lang = "it-IT";
+
+            //per evitare che il processo si fermi alle pause,
+            //mettiamo alcune impostazioni
+            recognition.continuous = true;
+
+            //flag che indica che l'utente ha premuto start
+            let isListening = false;
+
+            //prendiamo la div su cui mettere la trascrizione
+            const output = document.getElementById('output')
+
+            //gestiamo gli eventi, in particolare l'evento prodotto
+            //da recognition (cioè quello che via via ascolta)
+            recognition.onresult = (event) => {
+                let transcript = "";
+                //facciamo un ciclo per gestire tutti gli eventi 
+                for (let i = 0; i < event.results.length; i++) {
+                    //qui c'è la chiamata al modello esterno per ottenere la trascrizione
+                    transcript += event.results[i][0].transcript;
+
+                }
+                output.textContent = transcript;
+
+            };
+
+            //sempre per evitare che la trascrizione si fermi,
+            //anche se l'utente non ha premuto stop
+
+            recognition.onend = () => {
+                if (isListening) {
+                    recognition.start();
+                }
+            };
+
+            //definiamo le funzioni dei pulsanti
+            
+            function startListening() {
+                isListening = true;
+                recognition.start();
+            }
+
+            function stopListening() {
+                isListening = false;
+                recognition.stop();
+            }
+
+
+        </script>
+
+
+
+    </body>
+</html>

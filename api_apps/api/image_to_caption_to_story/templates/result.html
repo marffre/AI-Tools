@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Risultato - Image Story Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .box {
+            background: #f0f2f5;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        a.button {
+            text-decoration: none;
+            background: #4a90e2;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 15px;
+            margin: 0 10px;
+        }
+
+        a.button:hover {
+            background: #357ab7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📖 Storia generata dall'immagine</h1>
+
+    <!-- Immagine caricata -->
+    <div class="section">
+        <img src="{{ url_for('upload_file', filename=filename) }}" alt="Immagine caricata">
+    </div>
+
+    <!-- Descrizione inglese -->
+    <div class="section">
+        <div class="label">📝 Descrizione (Inglese)</div>
+        <div class="box">{{ descrizione_en }}</div>
+    </div>
+
+    <!-- Descrizione italiana -->
+    <div class="section">
+        <div class="label">📝 Descrizione (Italiano)</div>
+        <div class="box">{{ descrizione_it }}</div>
+    </div>
+
+    <!-- Racconto generato -->
+    <div class="section">
+        <div class="label">✨ Racconto</div>
+        <div class="box">{{ racconto }}</div>
+    </div>
+
+    <!-- Pulsanti -->
+    <div class="buttons">
+        <a class="button" href="{{ url_for('index') }}">🔄 Nuova immagine</a>
+    </div>
+</div>
+
+</body>
+</html>

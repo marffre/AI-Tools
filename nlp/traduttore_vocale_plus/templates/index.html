@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Flask Sintesi Vocale</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+    button { margin: 10px; padding: 10px 20px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>🔊 Sintesi Vocale della Traduzione</h2>
+
+  <button onclick="generaAudio()">Genera Audio</button>
+  <button onclick="playAudio()">▶️ Parla</button>
+  <button onclick="pauseAudio()">⏸️ Pausa</button>
+  <button onclick="resumeAudio()">🔁 Riprendi</button>
+  <button onclick="stopAudio()">⏹️ Stop</button>
+
+  <audio id="lettore" src="/audio"></audio>
+
+  <script>
+  const audio = document.getElementById("lettore");
+
+  // 🔊 Funzione per generare l’audio sul server Flask
+  function generaAudio() {
+
+    // 💬 ALERT immediato: compare non appena clicchi
+    alert("Sto generando…");
+
+    fetch("/genera_audio", { method: "POST" })
+      .then(() => {
+        // 💬 alert finale quando il server ha generato l’audio
+        alert("Audio generato! Ora puoi cliccare su ▶️ Parla");
+      })
+      .catch(() => {
+        alert("Errore nella generazione dell’audio");
+      });
+  }
+
+  function playAudio() {
+    audio.play();
+  }
+
+  function pauseAudio() {
+    audio.pause();
+  }
+
+  function resumeAudio() {
+    audio.play();
+  }
+
+  function stopAudio() {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  </script>
+</body>
+</html>

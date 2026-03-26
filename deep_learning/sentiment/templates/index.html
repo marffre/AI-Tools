@@ -1,0 +1,10 @@
+<form method="POST">
+    <label>Inserisci una frase:</label>
+    <input type="text" name="frase">
+    <button type="submit">Classifica</button>
+</form>
+
+{% if classificazione %}
+    <p>Frase: {{ frase }}</p>
+    <p>Classificazione: {{ classificazione }}</p>
+{% endif %}
